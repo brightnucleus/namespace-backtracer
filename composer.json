@@ -11,13 +11,24 @@
     }
   ],
   "require": {
+    "php": ">=8.0"
   },
   "require-dev": {
-    "phpunit/phpunit": "~4"
+    "phpunit/phpunit": "^9.6"
   },
   "autoload": {
     "psr-4": {
       "BrightNucleus\\NamespaceBacktracer\\": "src/"
     }
+  },
+  "autoload-dev": {
+    "files": ["tests/fixtures/functions.php"],
+    "psr-4": {
+      "BrightNucleus\\NamespaceBacktracer\\Tests\\": "tests/fixtures/"
+    }
+  },
+  "scripts": {
+    "test": "phpunit",
+    "check": "@test"
   }
 }

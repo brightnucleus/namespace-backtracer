@@ -29,7 +29,11 @@ This class/trait allows you to traverse the `debug_backtrace()` to find out what
 
 ## Installation
 
-The best way to install this package is through Composer:
+The proposed 0.2.0 release requires PHP 8.0 or later. On PHP 7.4, keep
+`brightnucleus/namespace-backtracer:^0.1`. No changes to the caller
+or namespace methods are required.
+
+Install the latest compatible release with Composer.
 
 ```BASH
 composer require brightnucleus/namespace-backtracer
@@ -47,6 +51,9 @@ In both cases you'll want to override one or more of the three methods that allo
 
 This gets the list of interfaces/classes to ignore while traversing the backtrace.
 
+When extending `NamespaceBacktracerClass`, include that base class in the
+list to skip both its inherited methods and your subclass's methods.
+
 * __`getIgnoredFunctions()`__
 
 This gets the list of functions to ignore while traversing the backtrace.
@@ -63,6 +70,10 @@ __Example:__
 
 ```PHP
 <?php
+
+namespace {
+    require __DIR__ . '/vendor/autoload.php';
+}
 
 namespace CalleeNamespace {
 
@@ -107,15 +118,12 @@ namespace CallerNamespace {
     }
 }
 
-$caller = new CallerNamespace\Caller();
-
-// This will echo "CallerNamespace\Caller" from within the
-// CalleeNamespace\Callee\calledFunction() method.
-$caller->callingFunctionGetCaller();
-
-// This will echo "CallerNamespace" from within the
-// CalleeNamespace\Callee\calledFunction() method.
-$caller->callingFunctionGetNamespace();
+namespace {
+    $caller = new CallerNamespace\Caller();
+    $caller->callingFunctionGetCaller();    // CallerNamespace\Caller
+    echo PHP_EOL;
+    $caller->callingFunctionGetNamespace(); // CallerNamespace
+}
 ```
 
 ## Contributing

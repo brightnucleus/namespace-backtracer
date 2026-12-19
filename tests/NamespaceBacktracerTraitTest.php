@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Bright Nucleus Namespace Backtracer.
  *
@@ -13,175 +14,55 @@
 
 namespace BrightNucleus\NamespaceBacktracer;
 
-/**
- * Class NamespaceBacktracerTraitTest.
- *
- * @since  0.1.0
- *
- * @author Alain Schlesser <alain.schlesser@gmail.com>
- */
-class NamespaceBacktracerTraitTest extends \PHPUnit_Framework_TestCase
-{
+use BrightNucleus\NamespaceBacktracer\Tests\Caller;
+use PHPUnit\Framework\TestCase;
 
+use function BrightNucleus\NamespaceBacktracer\Tests\caller;
+
+final class NamespaceBacktracerTraitTest extends TestCase
+{
     use NamespaceBacktracerTrait;
 
-    /** @var array */
-    protected $ignoredInterfaces;
-    /** @var array */
-    protected $ignoredFunctions;
-    /** @var string */
-    protected $globalNamespace;
-
-    public function testIgnoredInterfacesOverride()
+    public function testNestedCallSkipsIgnoredClassesFunctionsAndInterfaces(): void
     {
-        $this->setupOverrides(['Test\Namespace\Interface'], [], '');
-        $this->assertEquals(['Test\Namespace\Interface'], $this->getIgnoredInterfaces());
+        self::assertSame([Caller::class, __NAMESPACE__ . '\\Tests'], (new Caller())->run());
     }
 
-    public function testIgnoredFunctionsOverride()
+    public function testNamespacedFunctionIsTheFirstVisibleCaller(): void
     {
-        $this->setupOverrides([], ['printf'], '');
-        $this->assertEquals(['printf'], $this->getIgnoredFunctions());
+        self::assertSame([__NAMESPACE__ . '\\Tests\\caller', __NAMESPACE__ . '\\Tests'], caller());
     }
 
-    public function testGlobalNamespaceOverride()
+    public function testGlobalFunctionUsesTheOverriddenFallback(): void
     {
-        $this->setupOverrides([], [], '(GN)');
-        $this->assertEquals('(GN)', $this->getGlobalNamespace());
+        self::assertSame(['brightNucleusGlobalCaller', '<global>'], \brightNucleusGlobalCaller());
     }
 
-    /** @dataProvider dataProviderTestGetCaller */
-    public function testGetCaller(
-        $debugInfo,
-        $ignoredInterfaces,
-        $ignoredFunctions,
-        $globalNamespace,
-        $result
-    ) {
-        $this->setupOverrides($ignoredInterfaces, $ignoredFunctions, $globalNamespace);
-        $this->assertEquals($result, $this->getCaller($debugInfo));
-    }
-
-    public function dataProviderTestGetCaller()
+    public function testSuppliedTraceUsesTheFirstClassAndIgnoresCallUserFuncByDefault(): void
     {
-        // $debugInfo, $ignoredInterfaces, $ignoredFunctions, $globalNamespace, $result
-        return [
-            [
-                null,
-                [],
-                [],
-                '(global)',
-                'BrightNucleus\NamespaceBacktracer\NamespaceBacktracerTraitTest',
-            ],
-            [
-                null,
-                [
-                    'BrightNucleus\NamespaceBacktracer\NamespaceBacktracerTraitTest',
-                ],
-                [],
-                '(global)',
-                'ReflectionMethod',
-            ],
-            [
-                null,
-                [
-                    'BrightNucleus\NamespaceBacktracer\NamespaceBacktracerTraitTest',
-                    'ReflectionMethod',
-                ],
-                [],
-                '(global)',
-                'PHPUnit_Framework_TestCase',
-            ],
-            [
-                debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS),
-                [],
-                [],
-                '(global)',
-                'BrightNucleus\NamespaceBacktracer\NamespaceBacktracerTraitTest',
-            ],
+        $frames = [
+            ['function' => 'call_user_func'],
+            ['class' => 'Example\Module\First', 'function' => 'run'],
+            ['class' => 'Example\Second', 'function' => 'run'],
         ];
+
+        self::assertSame('Example\Module\First', $this->getCaller($frames));
+        self::assertSame('Example\Module', $this->getCallingNamespace($frames));
     }
 
-    /** @dataProvider dataProviderTestGetCallingNamespace */
-    public function testGetCallingNamespace(
-        $debugInfo,
-        $ignoredInterfaces,
-        $ignoredFunctions,
-        $globalNamespace,
-        $result
-    ) {
-        $this->setupOverrides($ignoredInterfaces, $ignoredFunctions, $globalNamespace);
-        $this->assertEquals($result, $this->getCallingNamespace($debugInfo));
-    }
-
-    public function dataProviderTestGetCallingNamespace()
+    public function testGlobalFunctionInASuppliedTraceUsesTheDefaultFallback(): void
     {
-        // $debugInfo, $ignoredInterfaces, $ignoredFunctions, $globalNamespace, $result
-        return [
-            [
-                null,
-                [],
-                [],
-                '(global)',
-                'BrightNucleus\NamespaceBacktracer',
-            ],
-            [
-                null,
-                [
-                    'BrightNucleus\NamespaceBacktracer\NamespaceBacktracerTraitTest',
-                ],
-                [],
-                '(global)',
-                '(global)',
-            ],
-            [
-                null,
-                [
-                    'BrightNucleus\NamespaceBacktracer\NamespaceBacktracerTraitTest',
-                    'ReflectionMethod',
-                ],
-                [],
-                '(global)',
-                '(global)',
-            ],
-            [
-                debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS),
-                [],
-                [],
-                '(global)',
-                'BrightNucleus\NamespaceBacktracer',
-            ],
-        ];
+        $frames = [['function' => 'strlen']];
+
+        self::assertSame('strlen', $this->getCaller($frames));
+        self::assertSame('(global)', $this->getCallingNamespace($frames));
     }
 
-    /**
-     * @return array
-     */
-    protected function getIgnoredInterfaces()
+    public function testEmptyAndFullyIgnoredTracesHaveNoCaller(): void
     {
-        return $this->ignoredInterfaces;
-    }
-
-    /**
-     * @return array
-     */
-    protected function getIgnoredFunctions()
-    {
-        return $this->ignoredFunctions;
-    }
-
-    /**
-     * @return string
-     */
-    protected function getGlobalNamespace()
-    {
-        return $this->globalNamespace;
-    }
-
-    protected function setupOverrides($ignoredInterfaces, $ignoredFunctions, $globalNamespace)
-    {
-        $this->ignoredInterfaces = $ignoredInterfaces;
-        $this->ignoredFunctions  = $ignoredFunctions;
-        $this->globalNamespace   = $globalNamespace;
+        foreach ([[], [['function' => 'call_user_func']]] as $frames) {
+            self::assertSame('', $this->getCaller($frames));
+            self::assertSame('(global)', $this->getCallingNamespace($frames));
+        }
     }
 }

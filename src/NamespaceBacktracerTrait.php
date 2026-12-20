@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Bright Nucleus Namespace Backtracer.
  *
@@ -22,7 +23,6 @@ namespace BrightNucleus\NamespaceBacktracer;
  */
 trait NamespaceBacktracerTrait
 {
-
     /**
      * Get the caller from debug_backtrace() info.
      *

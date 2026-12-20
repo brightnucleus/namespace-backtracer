@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Bright Nucleus Namespace Backtracer.
  *
@@ -22,7 +23,6 @@ namespace BrightNucleus\NamespaceBacktracer;
  */
 abstract class NamespaceBacktracerClass
 {
-
     // Abstract class uses trait to keep code DRY.
     // Use trait directly when you need to override an existing class.
     use NamespaceBacktracerTrait;

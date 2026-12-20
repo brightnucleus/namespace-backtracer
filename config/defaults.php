@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Bright Nucleus Namespace Backtracer.
  *

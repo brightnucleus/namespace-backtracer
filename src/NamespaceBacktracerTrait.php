@@ -122,6 +122,17 @@ trait NamespaceBacktracerTrait
      */
     protected function extractNamespace($class)
     {
+        // PHP 8.4+ wraps the enclosing callable once per closure, e.g. {closure:App\run():12}.
+        if (str_starts_with($class, '{closure:')) {
+            if (! preg_match('~^(?:\{closure:)+([^{}:/()]+)(?:::[^{}:/()]+)?\(\):\d+\}~', $class, $matches)) {
+                // A file and line alone carry no namespace.
+                return '';
+            }
+            $class = $matches[1];
+        }
+
+        // Anonymous class names include a NUL followed by the source path.
+        $class = explode("\0", $class, 2)[0];
         $pos = strrpos($class, '\\');
         if (false === $pos) {
             return '';

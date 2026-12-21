@@ -16,6 +16,11 @@ namespace BrightNucleus\NamespaceBacktracer\Tests {
     {
         return forward();
     }
+
+    function closureCaller(): \Closure
+    {
+        return static fn(): array => forward();
+    }
 }
 
 namespace {

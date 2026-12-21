@@ -5,7 +5,10 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 ## Unreleased
 ### Changed
 - The proposed 0.2.0 release requires PHP 8.0 or later. Keep 0.1.x on PHP 7.4.
-- Test real calls across namespaces, ignored classes, interfaces and functions, and global fallback with PHPUnit 9.6. Runtime code is unchanged.
+- Test real calls across namespaces, ignored classes, interfaces and functions, and global fallback with PHPUnit 9.6.
+
+### Fixed
+- Resolve namespaces for closures inside named functions on PHP 8.4+ and exclude source paths from closure and anonymous class namespaces. `getCaller()` still returns PHP's original name.
 
 ## [0.1.1] - 2016-06-17
 ### Added
